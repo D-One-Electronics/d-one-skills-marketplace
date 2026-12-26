@@ -16,7 +16,8 @@
   },
   "labour_cost_margin_note": "Cost is exactly 50% of sell price across every historical quote checked (1,773 line items, no exceptions). Always derive labour cost as sell / 2 rather than asking for it separately.",
   "equipment_fallback_markup": 1.45,
-  "equipment_fallback_markup_note": "Median price/cost markup across 1,907 historical equipment lines, used ONLY when a SKU has no cost history in equip_cost_by_sku.json. Real historical cost is always preferred over this estimate.",
+  "margin_divisor": 0.6,
+  "equipment_fallback_markup_note": "Fallback when a SKU is not on the pricelist: sell = cost / 0.6 (40% gross margin). Confirmed by Darren 26 Dec 2026. The old 1.45x cost markup is retired. Labour is sold at the rate-card hourly rates with NO markup (never divided by 0.6).",
   "rate_card_last_updated": "2026-07-31",
   "rate_card_provenance": "Derived from the most recent (July 2026) WeQuote export lines at the time Estimator was built. Earlier quotes in the training set showed rates as low as 700/hr (fix1/fix2) and 900/hr (programming), confirming this rate card is periodically revised upward. Whoever maintains this skill should refresh these numbers when D-One's official rate card changes, and should update this file (not just verbally tell Claude) so the change persists.",
   "odoo_labour_products": {
@@ -43,9 +44,10 @@
   },
   "fee_hours_suggestion": {
     "project_management_pct": 0.1,
-    "design_pct": 0.06,
-    "basis": "percentage of (equipment sell + labour sell), ex VAT, converted to hours at the fee rate and rounded to the nearest 0.5 hr",
+    "design_pct": 0.05,
+    "design_fee_basis": "equipment_sell",
+    "basis": "Design = 5% of equipment sell ex VAT. PM suggestion remains 10% of (equipment sell + labour sell). Both converted to hours at the fee rate and rounded to the nearest 0.5 hr. Confirmed by Darren 26 Dec 2026 for the design basis.",
     "round_to_hours": 0.5,
-    "note": "STARTING ASSUMPTIONS set by Darren on 2026-10-15 (PM 10%, design 6%). Not a verified industry standard - no citable published benchmark was found, and D-One's Odoo history (10 PM / 6 design orders) was too thin and variable to calibrate from. Suggestions are only ever proposed and must be confirmed by the user; never written to a quote automatically. Tune these percentages as real job hours accumulate."
+    "note": "Design 5% of equipment sell ex VAT (Darren, 26 Dec 2026). PM 10% suggestion still requires user confirmation; never written to a quote automatically. Labour is sold at the hourly rates above with no markup."
   }
 }

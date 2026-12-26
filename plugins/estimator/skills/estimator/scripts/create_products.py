@@ -106,6 +106,9 @@ def upsert_snapshot(created):
 
 
 def main():
+    import os as _os, sys as _sys
+    if _os.environ.get('DSM_ODOO_WRITE_APPROVED') != '1':
+        _sys.exit('BLOCKED (box): this step WRITES to Odoo. Get Darren\'s explicit go-ahead for this exact change, then re-run with DSM_ODOO_WRITE_APPROVED=1.')
     if len(sys.argv) != 2:
         print("Usage: python create_products.py new_products.json")
         sys.exit(1)

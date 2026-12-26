@@ -1,0 +1,32 @@
+{
+ "schema": "d1.rulebook/v1",
+ "_source": "D-One quoting rules confirmed by Darren on 26 Dec 2026. Seeded from D1Brain approved defaults (margin_divisor 0.6, labour_rate 1250, design_fee_percent 5, savant_pro_hours 32, extra_hour_rate 950) and install-hours-standard.csv (APPROVED Darren 4 Dec 2026). Target: replace with GET /d1brain/api/quoting/rulebook once the API exists. D1Brain is the upcoming line-item pricing source.",
+ "currency": "ZAR",
+ "margin_divisor": 0.6,
+ "labour_rate": 1250,
+ "labour_marked_up": false,
+ "_labour_note": "CLOSED 26 Dec 2026 (Darren): labour is sold straight at R1,250/h with NO markup. Never divide labour by 0.6.",
+ "design_fee_percent": 5,
+ "design_fee_basis": "equipment_sell",
+ "_design_fee_note": "CLOSED 26 Dec 2026 (Darren): design fee is 5% of equipment sell ex VAT.",
+ "savant_pro_hours": 32,
+ "extra_hour_rate": 950,
+ "vat_percent": 15,
+ "prices_ex_vat": true,
+ "proposal_host": "https://proposals.d-one.co.za/<token>",
+ "install_hours_csv": "install-hours-standard.csv",
+ "price_sources": {
+  "odoo_snapshot": "",
+  "pricelist_csv": "../../../wequote-budget/skills/wequote-budget/data/pricelist.csv",
+  "price_overrides": "../../../wequote-budget/skills/wequote-budget/data/price_overrides.json",
+  "_order": "cost: Odoo snapshot standard_price (D1_ODOO_SNAPSHOT or odoo_snapshot) -> pricelist.csv cost; sell = cost / margin_divisor. price_overrides.json pins are SELL prices (used as-is). Odoo list price only when no cost exists (flagged). Anything else = UNPRICED (excluded from totals, listed). D1Brain will become the live line-item pricing source."
+ },
+ "sla": {
+  "_source": "d1brain design/wireframes/service-notes.md (Odoo tags Bronze/Silver/Gold; offer names Essential/Premier/Elite)",
+  "Bronze": {"offer_name": "Essential", "monthly": 2750, "visits_per_year": 3, "hours_per_visit": 4, "respond_hours": 8, "schedule_or_solve_hours": 28},
+  "Silver": {"offer_name": "Premier", "monthly": 4110, "visits_per_year": 3, "hours_per_visit": 4, "respond_hours": 8, "schedule_or_solve_hours": 20},
+  "Gold": {"offer_name": "Elite", "monthly": 7200, "visits_per_year": 3, "hours_per_visit": 8, "respond_hours": 8, "schedule_or_solve_hours": 12},
+  "over_allowance_rate": 950
+ },
+ "sign_and_freeze": {"endpoint_planned": "POST /d1brain/api/quoting/sign", "portal_planned": "https://proposals.d-one.co.za/<token>", "enabled_in_tests": false}
+}

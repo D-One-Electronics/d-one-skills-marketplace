@@ -150,7 +150,8 @@ def cost_for(sku, unit_price, equip_cost, rates):
             if k.strip().upper() == key:
                 return v["unit_cost"], "history"
     if unit_price:
-        return round(unit_price / rates["equipment_fallback_markup"], 2), "estimated (no cost history for this SKU)"
+        divisor = rates.get("margin_divisor") or 0.6
+        return round(unit_price * divisor, 2), "estimated (no cost history for this SKU; cost = sell × 0.6)"
     return 0, "no data"
 
 
@@ -327,8 +328,9 @@ def resolve_labour_products(rates):
 
 
 def suggest_fee_hours(lines, rates):
-    """Suggest PM and design hours from the quote value (equipment + labour sell,
-    ex VAT) using the percentages in rate_card.json -> fee_hours_suggestion.
+    """Suggest PM and design hours from the quote value, ex VAT.
+    Design = 5% of equipment sell (Darren, 26 Dec 2026). PM suggestion = 10% of
+    (equipment sell + labour sell). Labour is never marked up.
     Returns {"basis_value", "project_management": {...}, "design": {...}}.
     These are PROPOSALS only - they are never written to the quote automatically."""
     cfg = rates.get("fee_hours_suggestion") or {}
@@ -336,17 +338,21 @@ def suggest_fee_hours(lines, rates):
     equip = sum(l["unit_price"] * l["qty"] for l in lines)
     labour = sum((l["fix1_h"] * r["fix1_cabling"]["sell"] + l["fix2_h"] * r["fix2_installation"]["sell"]
                   + l["prog_h"] * r["programming"]["sell"]) * l["qty"] for l in lines)
-    basis = equip + labour
     step = cfg.get("round_to_hours", 0.5) or 0.5
-    out = {"basis_value": round(basis, 2), "equipment": round(equip, 2), "labour": round(labour, 2)}
+    out = {"basis_value": round(equip, 2), "equipment": round(equip, 2), "labour": round(labour, 2)}
+    bases = {
+        "project_management": equip + labour,
+        "design": equip,  # 5% of equipment sell ex VAT
+    }
     for key, pct_key in (("project_management", "project_management_pct"), ("design", "design_pct")):
         pct = cfg.get(pct_key)
         rate = rates.get("fee_rates_per_hour", {}).get(key, {}).get("sell", 0)
+        basis = bases[key]
         if not pct or not rate or basis <= 0:
             out[key] = {"pct": pct, "rate": rate, "hours": 0, "fee": 0}
             continue
         hrs = round((basis * pct / rate) / step) * step
-        out[key] = {"pct": pct, "rate": rate, "hours": hrs, "fee": round(hrs * rate, 2)}
+        out[key] = {"pct": pct, "rate": rate, "hours": hrs, "fee": round(hrs * rate, 2), "basis": round(basis, 2)}
     return out
 
 

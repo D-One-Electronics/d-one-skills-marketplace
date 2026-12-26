@@ -1,0 +1,494 @@
+{
+ "$comment": "PROTOTYPE - Grok-compatible port of D-One floorplan-takeoff / floorplan-icons logic. Only the deterministic parts (postprocess.py) and a manual vision pass were run; the xAI API path (grok_runner.py) is UNTESTED because no XAI_API_KEY exists in the box env. Production Claude skills in /workspace/dsm* were not modified.",
+ "name": "grok_floorplan_takeoff",
+ "version": "0.1.0-prototype",
+ "description": "Detect D-One device symbols on an uploaded floor plan / riser diagram image, count per device type and zone, and map to approved install hours (incl. Savant Pro C5).",
+ "model_env": "GROK_VISION_MODEL (not hard-coded; docs.x.ai examples use a model named grok-4.7 - unverified for this task)",
+ "api": {
+  "endpoint": "https://api.x.ai/v1/chat/completions (OpenAI-compatible). Images as {type:image_url,image_url:{url:data:image/png;base64,...,detail:high}}. The Responses API (/v1/responses) takes the same tools in flat form {type:function,name,description,parameters} and images as input_image.",
+  "auth": "Bearer $XAI_API_KEY (env var; never stored in this folder)"
+ },
+ "system_prompt": "You are the D-One floor-plan takeoff reader. You are shown ONE overlapping tile of a floor plan (or riser diagram) at a time, plus once a crop of the legend. Legend icons are the ONLY symbols you may report (20 types, listed in the tool enum). Rules: (1) Count only symbols whose centre is inside the tile; if a symbol touches the tile edge set cut_by_tile_edge=true - the runner de-duplicates across overlapping tiles. (2) Never count anything inside the bordered legend box. (3) Architect symbols (coloured switch/socket tiles, 'WAP' labels, red annotations, dimension text) are NOT D-One icons even when drawn blue. (4) Distinguish look-alikes by structure not colour: TV = monitor with a foot/stand; Touch Panel = square with thick border and a notch/dot in the lower-right corner; Intercom Receiver Panel = monitor with a face/curve; Wall Speaker = rounded rectangle containing a small circle above a larger circle; Ceiling Speaker = concentric rings; Wireless Access Point = wifi arcs over a dot; Motion Sensor = rounded box with a dot and a smile-like arc; Light Switch Keypad = tall rectangle with 2-3 horizontal bars. (5) If a symbol is partly hidden by linework or text and you are not sure, still report it with confidence=low and explain in evidence. Do NOT invent symbols and do NOT estimate quantities by pattern ('probably 2 per room'). (6) Report only what you see; hours, zone totals and Savant Pro numbers are computed by deterministic code from your detections, not by you.",
+ "user_prompt_template": "Tile {tile_id} of {rows}x{cols}. Image is {w}x{h}px at {px_per_pt} px per PDF point; tile covers page region {clip_pt}. Legend crop is attached first. Call report_floorplan_detections once.",
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "report_floorplan_detections",
+    "description": "Report every D-One device symbol visible in ONE image tile of a floor plan / riser diagram. Call exactly once per tile. Only report symbols that are fully or mostly inside the tile and that match an entry of the legend; never report legend swatches or architect's own symbols (WAP text boxes, switch/socket symbols, etc.).",
+    "parameters": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "tile_id",
+      "detections",
+      "tile_notes"
+     ],
+     "properties": {
+      "tile_id": {
+       "type": "string",
+       "description": "Echo of the tile id given in the user message, e.g. r1c2"
+      },
+      "detections": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "type",
+         "xn",
+         "yn",
+         "w_n",
+         "confidence",
+         "evidence"
+        ],
+        "properties": {
+         "type": {
+          "type": "string",
+          "enum": [
+           "wireless_access_point",
+           "tv",
+           "ceiling_speaker",
+           "wall_speaker",
+           "network_point",
+           "intercom_door_station",
+           "facial_recognition_reader",
+           "intercom_receiver_panel",
+           "amplifier",
+           "server_cabinet",
+           "motorised_blind",
+           "motorised_curtain",
+           "motion_sensor",
+           "light_switch_keypad",
+           "cctv_bullet",
+           "cctv_dome",
+           "spotlight",
+           "audible_sounder",
+           "touch_panel",
+           "exit_button"
+          ],
+          "description": "Legend key of the symbol."
+         },
+         "xn": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Centre x of the symbol as a fraction of tile width (0=left edge)."
+         },
+         "yn": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Centre y as a fraction of tile height (0=top edge)."
+         },
+         "w_n": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Symbol width as a fraction of tile width (used to sanity-check scale and for NMS)."
+         },
+         "confidence": {
+          "type": "string",
+          "enum": [
+           "high",
+           "medium",
+           "low"
+          ]
+         },
+         "cut_by_tile_edge": {
+          "type": "boolean",
+          "description": "True if the symbol touches the tile border (it will be de-duplicated against the neighbouring tile)."
+         },
+         "evidence": {
+          "type": "string",
+          "description": "<=12 words: which visual feature identified the type, e.g. 'concentric rings, no wifi arcs'."
+         }
+        }
+       }
+      },
+      "tile_notes": {
+       "type": "string",
+       "description": "Ambiguities: symbols hidden under linework/text, look-alikes (TV vs touch panel vs intercom panel), anything uncertain."
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "lookup_install_hours",
+    "description": "Deterministic lookup (executed by the runner, never guessed by the model) of approved install hours for a device type from install-hours-standard.csv. Savant Pro is rule C5 (32.0 h programming + 2.0 h install per control host).",
+    "parameters": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "device_type"
+     ],
+     "properties": {
+      "device_type": {
+       "type": "string",
+       "enum": [
+        "wireless_access_point",
+        "tv",
+        "ceiling_speaker",
+        "wall_speaker",
+        "network_point",
+        "intercom_door_station",
+        "facial_recognition_reader",
+        "intercom_receiver_panel",
+        "amplifier",
+        "server_cabinet",
+        "motorised_blind",
+        "motorised_curtain",
+        "motion_sensor",
+        "light_switch_keypad",
+        "cctv_bullet",
+        "cctv_dome",
+        "spotlight",
+        "audible_sounder",
+        "touch_panel",
+        "exit_button"
+       ]
+      },
+      "quantity": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tool_choice_per_tile": {
+  "type": "function",
+  "function": {
+   "name": "report_floorplan_detections"
+  }
+ },
+ "final_response_format": {
+  "type": "json_schema",
+  "json_schema": {
+   "name": "floorplan_takeoff",
+   "strict": true,
+   "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "project",
+     "sheet",
+     "scale_note",
+     "legend_found",
+     "zones",
+     "device_totals",
+     "hours",
+     "open_questions"
+    ],
+    "properties": {
+     "project": {
+      "type": "string"
+     },
+     "sheet": {
+      "type": "string",
+      "description": "e.g. 'Ground Floor' / 'Level 2' / 'Riser'"
+     },
+     "scale_note": {
+      "type": "string",
+      "description": "Drawing scale/paper size if printed in the title block, else 'unknown'"
+     },
+     "legend_found": {
+      "type": "boolean"
+     },
+     "zones": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "zone",
+        "counts"
+       ],
+       "properties": {
+        "zone": {
+         "type": "string"
+        },
+        "counts": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "type",
+           "qty"
+          ],
+          "properties": {
+           "type": {
+            "type": "string",
+            "enum": [
+             "wireless_access_point",
+             "tv",
+             "ceiling_speaker",
+             "wall_speaker",
+             "network_point",
+             "intercom_door_station",
+             "facial_recognition_reader",
+             "intercom_receiver_panel",
+             "amplifier",
+             "server_cabinet",
+             "motorised_blind",
+             "motorised_curtain",
+             "motion_sensor",
+             "light_switch_keypad",
+             "cctv_bullet",
+             "cctv_dome",
+             "spotlight",
+             "audible_sounder",
+             "touch_panel",
+             "exit_button"
+            ]
+           },
+           "qty": {
+            "type": "integer",
+            "minimum": 0
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "device_totals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "type",
+        "qty"
+       ],
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "wireless_access_point",
+          "tv",
+          "ceiling_speaker",
+          "wall_speaker",
+          "network_point",
+          "intercom_door_station",
+          "facial_recognition_reader",
+          "intercom_receiver_panel",
+          "amplifier",
+          "server_cabinet",
+          "motorised_blind",
+          "motorised_curtain",
+          "motion_sensor",
+          "light_switch_keypad",
+          "cctv_bullet",
+          "cctv_dome",
+          "spotlight",
+          "audible_sounder",
+          "touch_panel",
+          "exit_button"
+         ]
+        },
+        "qty": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "low_confidence_qty": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     },
+     "hours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "cabling_h",
+       "install_h",
+       "programming_h",
+       "total_h",
+       "savant_pro_hosts",
+       "savant_pro_h"
+      ],
+      "properties": {
+       "cabling_h": {
+        "type": "number"
+       },
+       "install_h": {
+        "type": "number"
+       },
+       "programming_h": {
+        "type": "number"
+       },
+       "total_h": {
+        "type": "number"
+       },
+       "savant_pro_hosts": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "null = not stated on the drawing; ask the user"
+       },
+       "savant_pro_h": {
+        "type": "number"
+       }
+      }
+     },
+     "open_questions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ },
+ "pipeline": [
+  {
+   "step": 1,
+   "where": "deterministic",
+   "what": "Rasterise page with PyMuPDF (annots=True) at >=0.6 px/pt for A0/A1 sheets (icons ~1.3% of page width => ~65px); tile 3x4 (or finer) with 12% overlap using tile_render.py; also crop the legend once."
+  },
+  {
+   "step": 2,
+   "where": "deterministic (preferred)",
+   "what": "If the PDF has vector text/annotations, parse them first: room labels via page.get_text('dict'), stamps via page.annots() (see postprocess.py gt). Vision becomes a fallback/verifier."
+  },
+  {
+   "step": 3,
+   "where": "model",
+   "what": "One forced tool call report_floorplan_detections per tile (strict JSON schema, normalised coords)."
+  },
+  {
+   "step": 4,
+   "where": "deterministic",
+   "what": "postprocess.py merge: tile->page coords, drop legend-box hits, class-agnostic NMS across overlaps (prefer detection farthest from its tile edge)."
+  },
+  {
+   "step": 5,
+   "where": "deterministic",
+   "what": "postprocess.py zones (nearest room label - heuristic) and hours (install-hours-standard.csv lookup, amp rule max(shown, ceil(speakers/2)), Savant Pro C5 per host supplied by caller)."
+  },
+  {
+   "step": 6,
+   "where": "model (optional)",
+   "what": "Self-check pass on low-confidence/edge detections using 300-dpi crops; then final_response_format summary for the human."
+  }
+ ],
+ "icon_to_rulebook": {
+  "ceiling_speaker": {
+   "primary": "A1",
+   "cabling": "P3",
+   "assumption": null
+  },
+  "wall_speaker": {
+   "primary": "A2",
+   "cabling": "P3",
+   "assumption": "Assumed in-wall/flush (A2). Surface-mount would be A3 - same 1.5 h today."
+  },
+  "tv": {
+   "primary": "V1",
+   "cabling": "P2",
+   "assumption": "Assumed <=65 in fixed/tilt (V1, 5.25 h). >=75 in/articulated is V2 (6.75 h): drawing does not give TV size."
+  },
+  "wireless_access_point": {
+   "primary": "N1",
+   "cabling": "P1",
+   "assumption": "Assumed indoor AP (N1). Outdoor/high-ceiling is N2."
+  },
+  "network_point": {
+   "primary": null,
+   "cabling": "P1",
+   "assumption": null
+  },
+  "intercom_door_station": {
+   "primary": "S6",
+   "cabling": "P1",
+   "assumption": "Network point (P1) added for the IP door station - confirm."
+  },
+  "facial_recognition_reader": {
+   "primary": "S9",
+   "cabling": "P1",
+   "assumption": "Assumed standalone IP terminal (S9); network point P1 added - confirm."
+  },
+  "intercom_receiver_panel": {
+   "primary": "S7",
+   "cabling": "P1",
+   "assumption": "Indoor monitor/handset (S7); network point P1 added - confirm."
+  },
+  "amplifier": {
+   "primary": "A7",
+   "cabling": null,
+   "assumption": null
+  },
+  "server_cabinet": {
+   "primary": "N5",
+   "cabling": null,
+   "assumption": "Assumed 42U floor rack (N5)."
+  },
+  "motion_sensor": {
+   "primary": "C6",
+   "cabling": null,
+   "assumption": null
+  },
+  "light_switch_keypad": {
+   "primary": "C1",
+   "cabling": null,
+   "assumption": null
+  },
+  "cctv_bullet": {
+   "primary": "S2",
+   "cabling": "P1",
+   "assumption": "Outdoor wall/eave camera (S2); network point P1 added."
+  },
+  "cctv_dome": {
+   "primary": "S1",
+   "cabling": "P1",
+   "assumption": "Assumed indoor dome (S1); outdoor domes would be S2. Network point P1 added."
+  },
+  "touch_panel": {
+   "primary": "C4",
+   "cabling": "P1",
+   "assumption": "In-wall PoE panel (C4); network point P1 added."
+  },
+  "exit_button": {
+   "primary": "S14",
+   "cabling": null,
+   "assumption": null
+  },
+  "motorised_blind": {
+   "primary": null,
+   "cabling": null,
+   "assumption": "NO approved row in the standard"
+  },
+  "motorised_curtain": {
+   "primary": null,
+   "cabling": null,
+   "assumption": "NO approved row in the standard"
+  },
+  "spotlight": {
+   "primary": null,
+   "cabling": null,
+   "assumption": "NO approved row in the standard"
+  },
+  "audible_sounder": {
+   "primary": null,
+   "cabling": null,
+   "assumption": "NO approved row in the standard"
+  }
+ },
+ "business_rules_ported_from_claude_floorplan_takeoff": [
+  "Exclude legend stamps (inside the legend frame)",
+  "Amplifier ratio: per floor amps = max(shown, ceil(speakers/2)) added to the rack room"
+ ],
+ "not_ported_because_not_in_the_claude_floorplan_skills": [
+  "Savant Pro hours: no Claude floorplan skill maps devices to hours; mapping here is new and uses design/wireframes/install-hours-standard.csv"
+ ]
+}

@@ -1,4 +1,4 @@
 {
-  "token": "nfp_mfk8bRwxEcaE5zxJkeHPu1dcDisCVdvYa3bf",
-  "site_name_prefix": "d-one-proposal"
+  "site_name_prefix": "d-one-proposal",
+  "_comment": "Deploy token is NEVER stored here. Set NETLIFY_TOKEN in the environment and DSM_PUBLISH_APPROVED=1 only after Darren explicitly approves a publish. Target client host is https://proposals.d-one.co.za/<token>."
 }

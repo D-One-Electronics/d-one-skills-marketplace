@@ -19,10 +19,18 @@ def F(**k): return Font(name="Arial", **k)
 thin=Side(style="thin", color="CCCCCC"); box=Border(left=thin,right=thin,top=thin,bottom=thin)
 CUR='R #,##0;(R #,##0);-'; PCT='0%'
 TIERS=["Entry","Mid","Premium"]
-FALLBACK_MARKUP=1.45
+MARGIN_DIVISOR=0.6  # sell = cost / 0.6 (40% GP) when a fallback sell must be derived from cost
 
 def load_costs():
-    roots=[Path.home()/".claude"/"plugins"/"synced", Path("/root/.claude/plugins/synced")]
+    import os
+    here = Path(__file__).resolve()
+    roots = [
+        here.parents[4] / "estimator" / "skills" / "estimator",
+        Path.home() / ".claude" / "plugins" / "synced",
+        Path.home() / ".claude" / "skills",
+    ]
+    if os.environ.get("DSM_BOX"):
+        roots.insert(0, Path(os.environ["DSM_BOX"]) / "estimator")
     for r in roots:
         for p in r.rglob("equip_cost_by_sku.json") if r.exists() else []:
             try: return {k.upper():v.get("unit_cost") for k,v in json.load(open(p)).items() if v.get("unit_cost")}
@@ -41,14 +49,14 @@ def build(detail_path, project, out_path):
         c=costs.get(sku.upper())
         if c and c>0:
             return unit/c-1.0, False
-        return FALLBACK_MARKUP-1.0, True   # est
+        return (1.0 / MARGIN_DIVISOR) - 1.0, True   # est: sell = cost / 0.6
 
     wb=Workbook()
     sw=wb.active; sw.title="Summary"
     sw.merge_cells("A1:E1")
     c=sw.cell(1,1,f"D-One Quote — {project}   (net ex-VAT, ZAR)"); c.font=F(bold=True,size=14,color="FFFFFF")
     c.fill=PatternFill("solid",fgColor=NAVY); c.alignment=Alignment(vertical="center",indent=1); sw.row_dimensions[1].height=26
-    sw.cell(3,1,"Live retail prices from the estimator inventory; markup column = retail ÷ cost. Labour per standards (install/programming per component, design 10%, PM 12.5%).").font=F(italic=True,size=9,color="555555")
+    sw.cell(3,1,"Prices from Odoo / pricelist; fallback sell = cost / 0.6. Labour sold at hourly rates with no markup. Design 5% of equipment sell. VAT 15% at the bottom.").font=F(italic=True,size=9,color="555555")
     sw.merge_cells("A3:E3")
     for i,h in enumerate(["System","Category","Entry","Mid","Premium"],1):
         cc=sw.cell(5,i,h); cc.font=F(bold=True,color="FFFFFF"); cc.fill=PatternFill("solid",fgColor=BLUE); cc.border=box
@@ -132,9 +140,9 @@ def build(detail_path, project, out_path):
                 if lab["kind"]=="install": ins+=lab["cost"]
                 else: prg+=lab["cost"]
                 r+=1
-            ws.cell(r,1,"   Design (10% of equipment + install)").font=F(italic=True)
+            ws.cell(r,1,"   Design (5% of equipment sell)").font=F(italic=True)
             ws.cell(r,9,res["design"]).number_format=CUR; r+=1
-            ws.cell(r,1,"   Project management (12.5% of labour)").font=F(italic=True)
+            ws.cell(r,1,"   Project management (10% of labour)").font=F(italic=True)
             ws.cell(r,10,res["pm"]).number_format=CUR; r+=1
             for i in range(1,11): ws.cell(r,i).fill=PatternFill("solid",fgColor=LIGHT)
             ws.cell(r,1,f"{t} — subtotals").font=F(bold=True)

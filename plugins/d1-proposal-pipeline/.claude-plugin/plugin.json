@@ -1,0 +1,8 @@
+{
+  "name": "d1-proposal-pipeline",
+  "version": "1.0.0",
+  "description": "Four-stage D-One pipeline: floorplan markup, takeoff, rulebook quote, and client proposal HTML.",
+  "author": {
+    "name": "D-One"
+  }
+}

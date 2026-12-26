@@ -1,0 +1,299 @@
+{
+ "_source": "floorplan-icons SKILL.md 'House Style - D-One Default Layout' (House de Klerk 2026) + additions marked *new* for room types the skill does not list. Edit here, not in code.",
+ "room_types": [
+  {
+   "type": "ensuite",
+   "match": [
+    "ENSUITE",
+    "EN-SUITE",
+    "BATH",
+    "WC",
+    "SHOWER",
+    "POWDER",
+    "TOILET"
+   ],
+   "devices": {
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "plant",
+   "match": [
+    "PLANT",
+    "PLANTROOM",
+    "SERVICES",
+    "COMMS",
+    "SERVER",
+    "TECH ROOM",
+    "RACK"
+   ],
+   "devices": {
+    "server_cabinet": 1,
+    "amplifier": 1,
+    "cctv_dome": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "entrance",
+   "match": [
+    "ENTRANCE",
+    "FOYER",
+    "ENTRY"
+   ],
+   "devices": {
+    "facial_recognition_reader": 1,
+    "intercom_door_station": 1,
+    "intercom_receiver_panel": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "cinema",
+   "match": [
+    "CINEMA",
+    "THEATRE",
+    "MEDIA ROOM"
+   ],
+   "devices": {
+    "ceiling_speaker": 4,
+    "wall_speaker": 3,
+    "tv": 1,
+    "network_point": 1,
+    "touch_panel": 1,
+    "light_switch_keypad": 1
+   },
+   "_note": "*new* LCR in-wall + 4 ceiling surrounds"
+  },
+  {
+   "type": "kitchen",
+   "match": [
+    "KITCHEN"
+   ],
+   "devices": {
+    "ceiling_speaker": 2,
+    "touch_panel": 1,
+    "wireless_access_point": 1,
+    "intercom_receiver_panel": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "scullery",
+   "match": [
+    "SCULLERY"
+   ],
+   "devices": {
+    "touch_panel": 1,
+    "wireless_access_point": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "dining",
+   "match": [
+    "DINING"
+   ],
+   "devices": {
+    "ceiling_speaker": 2,
+    "wireless_access_point": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "master",
+   "match": [
+    "MASTER",
+    "MAIN BED",
+    "MAIN SUITE",
+    "BED 1",
+    "BEDROOM 1"
+   ],
+   "devices": {
+    "ceiling_speaker": 2,
+    "tv": 1,
+    "network_point": 1,
+    "touch_panel": 1,
+    "wireless_access_point": 1,
+    "intercom_receiver_panel": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "gym",
+   "match": [
+    "GYM",
+    "FITNESS",
+    "EXERCISE"
+   ],
+   "devices": {
+    "ceiling_speaker": 4,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "lounge",
+   "match": [
+    "LOUNGE",
+    "LIVING",
+    "FAMILY",
+    "TV ROOM",
+    "SNUG",
+    "BRAAI",
+    "GAMES",
+    "BAR"
+   ],
+   "devices": {
+    "ceiling_speaker": 2,
+    "tv": 1,
+    "network_point": 1,
+    "touch_panel": 1,
+    "wireless_access_point": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "office",
+   "match": [
+    "OFFICE",
+    "STUDY",
+    "CRAFT",
+    "STUDIO",
+    "LIBRARY"
+   ],
+   "devices": {
+    "ceiling_speaker": 2,
+    "wireless_access_point": 1,
+    "network_point": 1,
+    "light_switch_keypad": 1
+   },
+   "_note": "*new*"
+  },
+  {
+   "type": "spa",
+   "match": [
+    "SPA",
+    "SAUNA",
+    "STEAM"
+   ],
+   "devices": {
+    "ceiling_speaker": 2,
+    "light_switch_keypad": 1
+   },
+   "_note": "*new*"
+  },
+  {
+   "type": "garage",
+   "match": [
+    "GARAGE",
+    "CARPORT"
+   ],
+   "devices": {
+    "cctv_dome": 1,
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "outdoor",
+   "match": [
+    "TERRACE",
+    "PATIO",
+    "DECK",
+    "VERANDA",
+    "STOEP",
+    "BALCONY",
+    "POOL",
+    "FIRE PIT",
+    "COURTYARD",
+    "GARDEN"
+   ],
+   "devices": {
+    "wall_speaker": 2,
+    "cctv_bullet": 1
+   }
+  },
+  {
+   "type": "gate",
+   "match": [
+    "GATE",
+    "DRIVEWAY"
+   ],
+   "devices": {
+    "facial_recognition_reader": 1,
+    "intercom_door_station": 1
+   }
+  },
+  {
+   "type": "bedroom",
+   "match": [
+    "BED",
+    "BEDROOM",
+    "GUEST SUITE",
+    "SUITE",
+    "NURSERY"
+   ],
+   "devices": {
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "staff",
+   "match": [
+    "STAFF",
+    "LAUNDRY",
+    "UTILITY"
+   ],
+   "devices": {
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "void",
+   "match": [
+    "DOUBLE VOLUME",
+    "VOID"
+   ],
+   "devices": {
+    "light_switch_keypad": 1
+   }
+  },
+  {
+   "type": "circulation",
+   "match": [
+    "CORRIDOR",
+    "PASSAGE",
+    "LOBBY",
+    "HALL",
+    "LANDING",
+    "STAIR"
+   ],
+   "devices": {
+    "light_switch_keypad": 1
+   },
+   "_note": "*new* keypads-everywhere rule"
+  },
+  {
+   "type": "storage",
+   "match": [
+    "CLOSET",
+    "CLOAKS",
+    "STORE",
+    "CELLAR",
+    "PANTRY",
+    "LINEN",
+    "WIC",
+    "DRESSING",
+    "WINE"
+   ],
+   "devices": {
+    "light_switch_keypad": 1
+   },
+   "_note": "*new* keypads-everywhere rule"
+  }
+ ],
+ "once_per_project": [
+  "server_cabinet",
+  "amplifier"
+ ],
+ "tv_adds_network_point": true
+}

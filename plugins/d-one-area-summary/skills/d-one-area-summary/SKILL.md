@@ -32,7 +32,7 @@ Always get today's date from the system clock (Africa/Johannesburg), never from 
 
 ## 2. Run it
 
-Run the script from wherever this skill is installed (the folder holding this SKILL.md, often under `/mnt/skills/`). It finds its own template, so you don't need to copy anything first.
+Run the script from wherever this skill is installed (the folder holding this SKILL.md). It finds its own template, so you don't need to copy anything first.
 
 ```bash
 python <skill-dir>/scripts/area_summary.py projects                      # which projects have Stock Movement materials
@@ -41,7 +41,7 @@ python <skill-dir>/scripts/area_summary.py build --all                   # every
 python <skill-dir>/scripts/area_summary.py build "House Adler" --all-tasks   # also include goods not on Stock Movement
 ```
 
-Output goes to `/mnt/user-data/outputs/area_summary.html` (self-contained page, with a project switcher when there are several) and `area_summary.json`. Use `--out` to change the folder. `--include-done` adds projects whose Stock Movement task is marked done.
+Output goes to `$DSM_OUT/area_summary.html` (or `./outputs/` if `DSM_OUT` is unset) and `area_summary.json`. Use `--out` to change the folder. `--include-done` adds projects whose Stock Movement task is marked done. Credentials: `ODOO_USER`/`ODOO_LOGIN` and `ODOO_API_KEY`/`ODOO_KEY`/`ODOO_API_KEY_2`.
 
 **Project names.** Every word typed must appear in the project name. If several match (exit code 2, "Buchu" matches nine projects), show the candidates and ask which one. Never pick one yourself.
 

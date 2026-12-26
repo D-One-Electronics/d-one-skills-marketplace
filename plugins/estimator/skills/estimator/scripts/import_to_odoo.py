@@ -23,6 +23,9 @@ import odoo_client
 
 
 def main():
+    import os as _os, sys as _sys
+    if _os.environ.get('DSM_ODOO_WRITE_APPROVED') != '1':
+        _sys.exit('BLOCKED (box): this step WRITES to Odoo. Get Darren\'s explicit go-ahead for this exact change, then re-run with DSM_ODOO_WRITE_APPROVED=1.')
     if len(sys.argv) != 2:
         print("Usage: python import_to_odoo.py <Quote>_OdooImport.csv")
         sys.exit(1)

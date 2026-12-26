@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+out/
+runs/
+examples/
+*.egg-info/
+.pytest_cache/
+plugins/d1-proposal-pipeline/skills/d1-proposal-pipeline/runs/
+plugins/d1-proposal-pipeline/skills/d1-proposal-pipeline/examples/
+plugins/d1-proposal-pipeline/skills/d1-proposal-pipeline/assets/icons/
+plugins/d1-proposal-pipeline/skills/d1-proposal-pipeline/tests/test-results.json

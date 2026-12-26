@@ -24,7 +24,7 @@ from pathlib import Path
 URL = os.environ.get("ODOO_URL", "https://d-one.odoo.com").rstrip("/")
 DB = os.environ.get("ODOO_DB", "d-one")
 LOGIN = os.environ.get("ODOO_USER") or os.environ.get("ODOO_LOGIN")
-KEY = os.environ.get("ODOO_API_KEY") or os.environ.get("ODOO_KEY")
+KEY = os.environ.get("ODOO_API_KEY") or os.environ.get("ODOO_KEY") or os.environ.get("ODOO_API_KEY_2")
 HERE = Path(__file__).resolve().parent
 GUIDE = HERE.parent / "assets" / "contractor-time-logging-guide.pdf"
 PL_CODE = "PL"          # [PL] Professional Labour
@@ -133,6 +133,8 @@ def make_slot(ticket_id, date, time=None, hours=1.0):
 
 
 def plan_cmd(a):
+    if os.environ.get("DSM_ODOO_WRITE_APPROVED") != "1":
+        sys.exit("BLOCKED (box): plan WRITES a Planning shift and task deadline in Odoo. Confirm with Darren, then re-run with DSM_ODOO_WRITE_APPROVED=1.")
     g = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     if not g("--ticket") or not g("--date"):
         sys.exit("Usage: plan --ticket ID --date YYYY-MM-DD [--time HH:MM] [--hours N]")
@@ -187,6 +189,9 @@ def create(plan_path, dry):
     if dry:
         out({"dry_run": True, **preview})
         return
+    if os.environ.get("DSM_ODOO_WRITE_APPROVED") != "1":
+        sys.exit("BLOCKED (box): create WRITES to Odoo (SO, task, ticket that emails the contractor, planning). "
+                 "Show the dry-run to Darren, get a yes, then re-run with DSM_ODOO_WRITE_APPROVED=1.")
 
     # 1. Sales Order, confirmed
     so_id = ex("sale.order", "create", [{

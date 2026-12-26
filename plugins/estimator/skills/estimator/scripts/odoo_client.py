@@ -11,10 +11,10 @@ it is non-negotiable):
 
     ODOO_URL    (default https://d-one.odoo.com)
     ODOO_DB     (default d-one)
-    ODOO_LOGIN  (default darren@d-one.co.za)
-    ODOO_KEY    (required — Darren's scoped Odoo API key; no default)
+    ODOO_LOGIN  (or ODOO_USER; default darren@d-one.co.za)
+    ODOO_KEY    (or ODOO_API_KEY, or ODOO_API_KEY_2 — the login must match the key)
 
-If ODOO_KEY is not present, `available()` returns False and the Estimator falls
+If no key is present, `available()` returns False and the Estimator falls
 back to the local inventory.csv snapshot. This mirrors the `odoo` skill's
 JSON-RPC pattern so behaviour is consistent across the D-One plugins.
 
@@ -35,14 +35,14 @@ def config():
     """Return (url, db, login, key) from the environment."""
     url = os.environ.get("ODOO_URL", "https://d-one.odoo.com").rstrip("/")
     db = os.environ.get("ODOO_DB", "d-one")
-    login = os.environ.get("ODOO_LOGIN", "darren@d-one.co.za")
-    key = os.environ.get("ODOO_KEY")
+    login = os.environ.get("ODOO_LOGIN") or os.environ.get("ODOO_USER") or "darren@d-one.co.za"
+    key = os.environ.get("ODOO_KEY") or os.environ.get("ODOO_API_KEY") or os.environ.get("ODOO_API_KEY_2")
     return url, db, login, key
 
 
 def available():
     """True only if a key is present — the one thing without a safe default."""
-    return bool(os.environ.get("ODOO_KEY"))
+    return bool(os.environ.get("ODOO_KEY") or os.environ.get("ODOO_API_KEY") or os.environ.get("ODOO_API_KEY_2"))
 
 
 def _rpc(url, service, method, args, timeout=30):
@@ -74,10 +74,10 @@ class Odoo:
     def __init__(self):
         self.url, self.db, self.login, self.key = config()
         if not self.key:
-            raise OdooError("ODOO_KEY not set in environment")
+            raise OdooError("ODOO_KEY / ODOO_API_KEY / ODOO_API_KEY_2 not set in environment")
         self.uid = _rpc(self.url, "common", "authenticate", [self.db, self.login, self.key, {}])
         if not self.uid:
-            raise OdooError("Odoo authentication failed — check ODOO_LOGIN / ODOO_KEY / ODOO_DB")
+            raise OdooError("Odoo authentication failed — check ODOO_LOGIN / ODOO_USER and the matching API key")
 
     # --- WRITE (gated) --------------------------------------------------- #
     # The estimator's build/refresh steps are read-only. The ONLY write path is
