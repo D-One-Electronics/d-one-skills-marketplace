@@ -26,8 +26,10 @@ To see or change a price:
 ### Labour & services rates (from the estimator rate card)
 - 1st fix cabling / 2nd fix installation: **R950/hr**
 - Programming: **R1,250/hr**
-- Design: **R1,250/hr** — 1h per hardware unit (+ fixed joinery allowance on home theatre)
-- Project management: **R1,250/hr** — 1h per hardware unit
+- Design: **5% of equipment sell ex VAT** (Darren, 26 Dec 2026)
+- Labour: sold at the hourly rates with **no markup**
+- Fallback equipment sell: **cost / 0.6**
+- VAT: **15%** added once at the bottom
 
 Historical De Klerk baseline is retained in `data/deklerk_reference.json` for reference only —
 the calculator no longer uses it.

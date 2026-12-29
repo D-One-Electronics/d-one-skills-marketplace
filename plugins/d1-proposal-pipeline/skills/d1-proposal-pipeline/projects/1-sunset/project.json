@@ -1,0 +1,35 @@
+{
+ "project": "1 Sunset",
+ "client": "1 Sunset",
+ "address": "Bomax Architects drawing set 23_453 · Levels 1–3",
+ "quote_code": "Q-1SUNSET-TEST",
+ "savant_hosts": 1,
+ "rack_room": "Services Plant Room",
+ "notes": "TEST/DEMO scope: rooms + boxes from the 1 Sunset draft (spec.py), devices from D-One house-style defaults + cinema/spa/braai rules. Not the agreed 1 Sunset scope.",
+ "floors": [
+  {"name": "Level 1", "pdf": "floors/L1.pdf", "web_crop": [280, 250, 2800, 1680],
+   "overrides": {"rooms": [
+     {"name": "Cinema", "type": "cinema", "box": [1490, 545, 1715, 880]},
+     {"name": "Leather Craft", "type": "office", "box": [1000, 1080, 1300, 1360]},
+     {"name": "Cellar & Office", "type": "office", "box": [2220, 470, 2790, 820]},
+     {"name": "Services Plant Room", "type": "plant", "box": [380, 560, 640, 830]}
+   ], "drop_labels": ["CLOSET", "CLOAKS"]}},
+  {"name": "Level 2", "pdf": "floors/L2.pdf", "web_crop": [180, 140, 2780, 1260],
+   "overrides": {"rooms": [
+     {"name": "Winter Lounge", "type": "lounge", "box": [1780, 560, 2190, 880]},
+     {"name": "Formal Lounge", "type": "lounge", "box": [1290, 560, 1770, 880]},
+     {"name": "Dining", "type": "dining", "box": [895, 560, 1240, 880]},
+     {"name": "Kitchen", "type": "kitchen", "box": [900, 900, 1260, 1120]},
+     {"name": "Binne Braai", "type": "lounge", "box": [600, 560, 880, 880]},
+     {"name": "Spa", "type": "spa", "box": [2330, 375, 2720, 690]},
+     {"name": "Fire Pit", "type": "outdoor", "box": [216, 250, 531, 510]},
+     {"name": "Exterior Lounge & Patio", "type": "outdoor", "box": [900, 370, 2290, 535]}
+   ], "drop_labels": ["CLOAKS", "REFUSE"]}},
+  {"name": "Level 3", "pdf": "floors/L3.pdf", "web_crop": [380, 340, 2650, 1420],
+   "overrides": {"rooms": [
+     {"name": "Master Bedroom", "type": "master", "box": [480, 560, 1010, 900]},
+     {"name": "Snug", "type": "lounge", "box": [1030, 540, 1400, 860]},
+     {"name": "Master Ensuite", "type": "ensuite", "box": [900, 1040, 1320, 1390]}
+   ]}}
+ ]
+}

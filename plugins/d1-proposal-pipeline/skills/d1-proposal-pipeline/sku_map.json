@@ -1,0 +1,44 @@
+{
+ "_note": "Icon type -> per-tier SKUs (from wequote-budget tier_definitions.json where the skill defines them; otherwise closest live Odoo SKU, marked 'pick'). hours = install-hours-standard.csv row ids; cabling = cabling-point row.",
+ "systems": ["Network & Wi-Fi", "Audio", "Video & TV", "CCTV", "Access & Intercom", "Lighting Control", "System Integration"],
+ "devices": {
+  "ceiling_speaker": {"system": "Audio", "per": "pair", "tiers": {"Entry": ["96089"], "Mid": ["96016"], "Premium": ["93479"]}, "hours": "A1", "cabling": "P3", "src": "wequote audio tiers (speaker pair per zone)"},
+  "wall_speaker": {"system": "Audio", "tiers": {"Entry": ["93003"], "Mid": ["93003"], "Premium": ["92751"]}, "hours": "A2", "cabling": "P3", "src": "pick: Sonance VP62 / VP65 XT (no wequote rule for wall speakers)"},
+  "amplifier": {"system": "Audio", "tiers": {"Entry": ["AMPG1EU1BLK"], "Mid": ["AMPG1EU1BLK"], "Premium": ["AMPG1EU1BLK"]}, "hours": "A7", "src": "wequote audio: one Sonos Amp per zone; qty = max(drawn, audio zones)"},
+  "tv": {"system": "Video & TV", "tiers": {"Entry": [], "Mid": [], "Premium": []}, "hours": "V1", "cabling": "P2", "note": "TV supply excluded (size/model by client); price covers TV point + mounting labour (V1, <=65in assumed)"},
+  "network_point": {"system": "Network & Wi-Fi", "tiers": {"Entry": [], "Mid": [], "Premium": []}, "cabling": "P1"},
+  "wireless_access_point": {"system": "Network & Wi-Fi", "tiers": {"Entry": ["U7-PRO"], "Mid": ["U7-PRO-XG-W"], "Premium": ["U7-PRO-XGS-W"]},
+                            "outdoor_tiers": {"Entry": ["U7-OUTDOOR"], "Mid": ["U7-Pro-Outdoor"], "Premium": ["U7-Pro-Outdoor"]}, "hours": "N1", "hours_outdoor": "N2", "cabling": "P1", "src": "wequote network tiers"},
+  "server_cabinet": {"system": "Network & Wi-Fi", "tiers": {"Entry": ["CAB-42U", "RACK-CABCON"], "Mid": ["CAB-42U", "RACK-CABCON"], "Premium": ["CAB-42U", "RACK-CABCON"]}, "hours": "N5", "src": "wequote system-integration rack"},
+  "cctv_dome": {"system": "CCTV", "tiers": {"Entry": ["UVC-G5D"], "Mid": ["UVC-G5D"], "Premium": ["UVC-G5D"]}, "hours": "S1", "cabling": "P1", "src": "pick: UniFi G5 Dome (wequote lists bullets only)"},
+  "cctv_bullet": {"system": "CCTV", "tiers": {"Entry": ["UVC-G6B"], "Mid": ["UVC-G6BPRO-W"], "Premium": ["UVC-G6BPRO-W", "UACC-Pro-Bullet-Enhancer-W"]}, "hours": "S2", "cabling": "P1", "src": "wequote cctv tiers"},
+  "intercom_door_station": {"system": "Access & Intercom", "tiers": {"Entry": ["UVC-G6-Entry"], "Mid": ["UVC-G6-Pro-Entry"], "Premium": ["DOR-VERSO2SMN-00"]}, "hours": "S6", "cabling": "P1", "src": "wequote access-control tiers"},
+  "intercom_receiver_panel": {"system": "Access & Intercom", "tiers": {"Entry": ["UA-Intercom-Viewer"], "Mid": ["UA-Intercom-Viewer"], "Premium": ["ITP-E8000V3W"]}, "hours": "S7", "cabling": "P1", "src": "wequote access viewer; Premium answers on the Savant 8in panel"},
+  "facial_recognition_reader": {"system": "Access & Intercom", "tiers": {"Entry": ["UA-G3-B"], "Mid": ["UA-G3-Pro-B"], "Premium": ["9160347"]}, "hours": "S9", "cabling": "P1", "src": "Premium tag reader per SKILL.md; Entry/Mid pick UniFi G3 readers"},
+  "exit_button": {"system": "Access & Intercom", "tiers": {"Entry": ["EXIT-BUTTON"], "Mid": ["EXIT-BUTTON"], "Premium": ["EXIT-BUTTON"]}, "hours": "S14", "src": "no SKU in Odoo snapshot -> UNPRICED"},
+  "motion_sensor": {"system": "Lighting Control", "tiers": {"Entry": ["M360-W-VOLF"], "Mid": ["M360-W-VOLF"], "Premium": ["M360-W-VOLF"]}, "hours": "C6", "cabling": "P1", "src": "wequote lighting (sensor + network point)"},
+  "audible_sounder": {"system": "CCTV", "tiers": {"Entry": ["10512"], "Mid": ["10512"], "Premium": ["10512"]}, "hours": null, "src": "pick: SR230m outdoor siren; NO approved hours row"},
+  "light_switch_keypad": {"system": "Lighting Control", "tiers": {"Entry": ["QSE-CI-WCI"], "Mid": ["WFB-BRLV04-00", "WFB-BRENGV-00"], "Premium": ["HW-NW-KP-S2-BRB", "HW-QS-B-S1"]}, "hours": "C1", "src": "wequote lighting tiers (Entry = switch interface behind existing switch)"},
+  "touch_panel": {"system": "System Integration", "tiers": {"Entry": null, "Mid": ["ITP-E8000V3W"], "Premium": ["ITP-E8000V3W"]}, "hours": "C4", "cabling": "P1", "src": "wequote SI: no touch panels at Entry (app control)"},
+  "spotlight": {"system": "Lighting Control", "tiers": {"Entry": ["SPOTLIGHT"], "Mid": ["SPOTLIGHT"], "Premium": ["SPOTLIGHT"]}, "hours": null, "src": "no SKU / no hours row -> UNPRICED"},
+  "motorised_blind": {"system": "System Integration", "tiers": {"Entry": ["D1-LUT-BLIND-R300"], "Mid": ["D1-LUT-BLIND-R300"], "Premium": ["D1-LUT-BLIND-R300"]}, "hours": null, "src": "Odoo list price only (no cost); NO approved hours row"},
+  "motorised_curtain": {"system": "System Integration", "tiers": {"Entry": ["CURTAIN-MOTOR"], "Mid": ["CURTAIN-MOTOR"], "Premium": ["CURTAIN-MOTOR"]}, "hours": null, "src": "no SKU -> UNPRICED"}
+ },
+ "infrastructure": {
+  "network_core": {"system": "Network & Wi-Fi", "when": "any_network_device", "tiers": {
+     "Entry": {"router": "UDM-PRO", "core_switch": "USW-PRO24", "poe_switch": "USW-PRO48P"},
+     "Mid": {"router": "UDM-MAX", "core_switch": "USW-MAX24", "poe_switch": "USW-MAX48P"},
+     "Premium": {"router": "UDM-BEAST", "core_switch": "USW-PRO-XG24", "poe_switch": "USW-PRO-XG48P"}},
+     "always": ["UACC-DAC-0.5M", "LB-PP246", "UPS-2U", "NET-CABCON-ALLOWANCE"], "src": "wequote network switch sizing: poe_switches = ceil(poe*1.5/48); core >= 1"},
+  "cctv_recorder": {"system": "CCTV", "when": "cameras", "tiers": {"Entry": ["UVC-NVR", "HDD-WD-4TB_C"], "Mid": ["UNVR-G2", "HDD-WD-8TB_C"], "Premium": ["UNVR-G2", "HDD-WD-8TB_C"]}, "hours": "S5"},
+  "access_hub": {"system": "Access & Intercom", "when": "door_stations", "tiers": {"Entry": ["UB-UA-HUB"], "Mid": ["UB-UA-HUB"], "Premium": []}, "hours": "S10"},
+  "lighting_processor": {"system": "Lighting Control", "when": "keypads", "tiers": {"Entry": ["HQP7-1"], "Mid": ["HQP7-1"], "Premium": ["HQP7-1"]}, "hours": "C3", "mid_keypad_controller": "SKL-1010-00"},
+  "control_host": {"system": "System Integration", "when": "always", "tiers": {"Entry": ["SAV-S12"], "Mid": ["SAV-PROHOST"], "Premium": ["SAV-PROHOST", "SSC-0014-00"]}, "hours": "C5"}
+ },
+ "addons": [
+  {"id": "5g_failover", "label": "5G internet failover (UniFi 5G Max)", "system": "Network & Wi-Fi", "sku": "U5G-Max-Outdoor", "install_h": 1.0, "programming_h": 1.0},
+  {"id": "hvac_integration", "label": "HVAC integration into the control system", "system": "System Integration", "sell_ex_vat": 45543.48, "src": "wequote tier_definitions SI client_options price_net"},
+  {"id": "door_integration", "label": "Gate & door integration", "system": "System Integration", "sell_ex_vat": 20134.78, "src": "wequote tier_definitions SI client_options price_net"}
+ ],
+ "outdoor_room_types": ["outdoor", "gate"]
+}

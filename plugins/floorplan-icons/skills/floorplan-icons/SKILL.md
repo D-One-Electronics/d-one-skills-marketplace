@@ -15,6 +15,10 @@ description: >
 
 # Floorplan Icons Skill
 
+For a deterministic local run of Steps 2–6 (no Anthropic API), use
+`scripts/floorplan_icons_box.py --pdf plan.pdf --room-plan room_plan.json --out out_dir`.
+Legend placement is a least-ink scan; override with `--legend-xy` after a visual check.
+
 Overlay D-One AV/tech equipment icons onto a PDF floorplan. The floorplan is stripped
 to black & white. Icons are placed in D-One brand blue (#1379C9). The official pre-built
 D-One legend is embedded in the output. The default deliverable is a **layered PDF**:
@@ -208,7 +212,7 @@ MANIFEST   = os.path.join(SKILL_DIR, "Floorplan Icons", "manifest.json")
 BRAND_BLUE = (19, 121, 201)
 ```
 
-The floorplan PDF still comes from the user (uploaded to `/mnt/user-data/uploads/` or
+The floorplan PDF still comes from the user (uploaded to the working folder or
 provided as a path). Only the floorplan needs to be uploaded — icons are bundled.
 
 ---
@@ -241,7 +245,7 @@ sometimes works better on the original than on the B&W version.
 import fitz
 from PIL import Image, ImageOps
 
-doc = fitz.open("/mnt/user-data/uploads/floorplan.pdf")
+doc = fitz.open("floorplan.pdf")
 page = doc[0]
 mat = fitz.Matrix(300/72, 300/72)  # 300 DPI
 pix = page.get_pixmap(matrix=mat)
@@ -643,7 +647,7 @@ LB.place_legend(page, doc, legend_entries, x=legend_x, y=legend_y, display_w=int
 for pno in sorted(temp_pages, reverse=True):
     doc.delete_page(pno)
 
-out_pdf = "/mnt/user-data/outputs/floorplan_layered.pdf"
+out_pdf = "floorplan_layered.pdf"
 doc.save(out_pdf, garbage=1, deflate=True)
 doc.close()
 ```

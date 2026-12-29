@@ -66,7 +66,9 @@ def netlify_request(path, method='GET', data=None, content_type='application/jso
 
 def deploy(folder_path, site_name=None):
     config = load_config()
-    token = config['token']
+    token = os.environ.get('NETLIFY_TOKEN', '')
+    if os.environ.get('DSM_PUBLISH_APPROVED') != '1' or not token:
+        raise SystemExit('BLOCKED (box): publishing needs Darren\'s explicit approval (DSM_PUBLISH_APPROVED=1) and a fresh NETLIFY_TOKEN; the old token was leaked and must be revoked.')
     prefix = config.get('site_name_prefix', 'd1')
 
     slug = f"{prefix}-{sanitise_name(site_name)}" if site_name else f"{prefix}-{int(time.time())}"

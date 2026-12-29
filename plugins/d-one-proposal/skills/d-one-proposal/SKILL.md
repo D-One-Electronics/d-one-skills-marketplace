@@ -6,7 +6,7 @@ description: >
   proposal to a client, build a home technology options document, or present system options
   and budgets to a prospective D-One client. Also trigger when someone says "make a proposal
   for [client name]", "create options for [project]", or "put together a brief for a client".
-  The output is a branded interactive HTML page hosted on Netlify — the client receives a link,
+  The output is a branded interactive HTML page hosted at https://proposals.d-one.co.za/<token> — the client receives a link,
   selects their preferred option per system (Entry / Mid / Premium / Not Required), and sees a
   live budget estimate per category. A budget summary table at the bottom updates live. No grand
   total is shown — each category (Security, IT, Audio Visual, System Integration) is independent.
@@ -14,8 +14,8 @@ description: >
 
 # D-One Client Proposal Skill
 
-You generate a branded, interactive HTML proposal for a D-One client and publish it live via
-Netlify. The client opens a URL, reads about each system, selects their preferences, and sees
+You generate a branded, interactive HTML proposal for a D-One client. The target host is
+`https://proposals.d-one.co.za/<token>`. The client opens a URL, reads about each system, selects their preferences, and sees
 a live budget per category. The result gives D-One a clear brief to work from.
 
 ---
@@ -298,13 +298,16 @@ Any number of plans can be passed — the grid adapts (1 = full width, 2 = side 
 same command and `open -a 'Google Chrome' …/index.html`. Only needed when not delivering
 through Cowork.
 
-Tell the user the proposal is ready to review and ask for changes. **Do NOT deploy to Netlify
+Tell the user the proposal is ready to review and ask for changes. **Do NOT publish
 at this stage.** After revisions, regenerate and re-deliver. Repeat until the user explicitly
 says "publish", "deploy", "send to client", or "make it live".
 
 ---
 
-## Step 7 — Publish to Netlify (Only When Explicitly Instructed)
+## Step 7 — Publish (Only When Explicitly Instructed)
+
+Target host: `https://proposals.d-one.co.za/<token>`. Until that host is live, a Netlify
+deploy may still be used as a stop-gap.
 
 **Only run this step when the user explicitly asks to publish, deploy, go live, or send the link
 to the client.**
@@ -334,7 +337,8 @@ The site name `d1-[client-slug]` must be unique — if taken, it auto-appends a 
 
 **Preferred:** pass `FOLDER` and `SITE_NAME` as **arguments** to the deploy script rather than
 hand-editing two lines each time, and point `FOLDER` at the proposal in the Claude Cowork
-project folder (not Downloads). Keep the token in `config/netlify.json`.
+project folder (not Downloads). Read the deploy token from `NETLIFY_TOKEN` and require
+`DSM_PUBLISH_APPROVED=1`. Never store a token in this repo.
 
 Share the live URL with the user once confirmed ready.
 
@@ -400,7 +404,7 @@ is the source everyone actually sees.
 ## Notes
 
 - All copy comes from `references/content.md` — keep it up to date as D-One's offering evolves
-- The Netlify token is in `config/netlify.json` — do not share the packaged skill file publicly
+- Deploy tokens come only from the environment (`NETLIFY_TOKEN`). `config/netlify.json` holds no secrets. Revoke any previously committed Netlify token.
 - Proposal option photos are hot-linked from the live host (`config/image_host.json` >
   `base_url`); the bundled `assets/images/` set is only an offline fallback used when
   `base_url` is blank. See "Where proposal images come from" above

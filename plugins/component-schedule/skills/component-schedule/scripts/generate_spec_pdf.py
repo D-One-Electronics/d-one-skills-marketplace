@@ -248,10 +248,18 @@ def main():
         from weasyprint import HTML
         HTML(string=html, base_url=".").write_pdf(output_path)
         print(f"PDF written: {output_path}")
-    except ImportError:
-        print("WeasyPrint not installed — run: pip install weasyprint --break-system-packages")
-        print(f"HTML version saved at: {html_path}")
-        sys.exit(1)
+    except Exception:
+        import shutil, subprocess
+        chrome = next((shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser") if shutil.which(n)), None)
+        if not chrome:
+            print("WeasyPrint not installed and Chrome/Chromium not found.")
+            print("Install weasyprint, or install Google Chrome for the headless PDF fallback.")
+            print(f"HTML version saved at: {html_path}")
+            sys.exit(1)
+        subprocess.run([chrome, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--print-to-pdf={Path(output_path).resolve()}", Path(html_path).resolve().as_uri()],
+                       check=True)
+        print(f"PDF written via Chrome headless: {output_path}")
 
 
 if __name__ == "__main__":

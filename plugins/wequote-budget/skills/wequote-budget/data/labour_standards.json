@@ -1,6 +1,6 @@
 {
   "_purpose": "D-One labour standards for the wequote skill. Installation + programming are per-component hours (by labour category); design and project management are percentages. Replaces all previously hardcoded (De Klerk) labour.",
-  "_confirmed_with_darren": "2026-08-10 \u2014 per-component hours from public benchmarks + D-One history; design 10%; PM 12.5%; SI host programming fixed per tier; home cinema on the flat 10% design (no extra joinery allowance).",
+  "_confirmed_with_darren": "2026-12-26 — margin divisor 0.6 (sell = cost / 0.6); labour sold at the hourly rates with NO markup; design fee 5% of equipment sell ex VAT; VAT 15%. Hours table remains the 4 Dec 2026 industry-standard approval.",
   "_sources": {
     "authoritative": "NSCA Labor Installation Standard 2022 (nsca.org) \u2014 trade standard for hours per device. Paid; recommended upgrade for exact figures.",
     "camera_cabling": "IPVM 'Estimating IP Camera Cabling Costs' \u2014 0.008 h/ft cable pull; ~2 h/camera all-in.",
@@ -8,9 +8,14 @@
     "d_one_history": "estimator labour_hours_by_category.json \u2014 D-One's own historical hours (primary source, corroborated against the benchmarks)."
   },
   "_reconciliation_note": "Structured cable drops are priced separately as NETWORK_POINT (R1,650 all-in incl. cabling labour). Per-device install hours below are mount + terminate only; device install + network point together ~ the 2 h/camera public benchmark.",
-  "design_pct_of_equipment_plus_install": 0.1,
-  "project_management_pct_of_total_labour": 0.125,
-  "_pct_basis": "Design = 10% of (non-accessory equipment + installation labour). PM = 12.5% of (installation + programming + design). Accessories excluded (labour already in their price).",
+  "design_pct_of_equipment_sell": 0.05,
+  "design_pct_of_equipment_plus_install": 0.05,
+  "design_fee_basis": "equipment_sell",
+  "project_management_pct_of_total_labour": 0.10,
+  "labour_marked_up": false,
+  "margin_divisor": 0.6,
+  "vat_percent": 15,
+  "_pct_basis": "Design = 5% of equipment sell ex VAT (Darren, 26 Dec 2026). Labour is sold at hours × rate with NO markup (never divided by 0.6). PM suggestion = 10% and is not compounded on design. Accessories excluded from design.",
   "si_host_programming_fixed_zar": {
     "_note": "System-integration host programming is fixed project-level engineering (confirmed with Darren 2026-08-10). Overrides per-component programming for the system-integration module.",
     "Entry": 37500,

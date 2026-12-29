@@ -32,13 +32,14 @@ from pathlib import Path
 # Skills get synced to different roots on different machines, so search broadly
 # rather than assuming one path.
 _SEARCH_ROOTS = [
+    Path(__file__).resolve().parents[4] / "estimator" / "skills" / "estimator",  # sibling plugin in this marketplace
     Path.home() / ".claude" / "plugins" / "synced",
     Path.home() / ".claude" / "skills",
-    Path("/root/.claude/plugins/synced"),
-    Path("/root/.claude/skills"),
     Path(__file__).resolve().parent.parent,          # this skill dir
     Path(__file__).resolve().parent.parent / "vendor_estimator_snapshot",
 ]
+if os.environ.get("DSM_BOX"):
+    _SEARCH_ROOTS.insert(0, Path(os.environ["DSM_BOX"]) / "estimator")
 
 _INVENTORY_NAME = "inventory.csv"
 _RATE_CARD_NAME = "rate_card.json"
@@ -56,7 +57,10 @@ def _find_file(filename, must_contain="estimator"):
     """
     candidates = []
     for root in _SEARCH_ROOTS:
-        if not root.exists():
+        try:
+            if not root.exists():
+                continue
+        except PermissionError:
             continue
         for p in root.rglob(filename):
             candidates.append(p)
@@ -223,7 +227,8 @@ class PriceResolver:
         """Return ex-VAT ZAR price for a SKU. None (or raise) if unknown."""
         key = sku.strip().upper()
         # Priority: (1) LIVE Odoo list_price, (2) local pricelist snapshot,
-        # (3) estimator inventory snapshot, (4) local override.
+        # (3) estimator inventory snapshot, (4) local override,
+        # (5) fallback sell = cost / 0.6 when only a cost is known.
         o = self._odoo.get(key)
         if o and o.get("sales") is not None:
             return o["sales"]
@@ -235,6 +240,9 @@ class PriceResolver:
             return rec["price"]
         if key in self._overrides:
             return self._overrides[key]
+        cost = self.cost(sku)
+        if cost:
+            return round(float(cost) / 0.6, 2)
         self._missing.add(sku)
         if required:
             raise KeyError(

@@ -47,9 +47,10 @@ For each tile:
 
 Keep a running tally by room. When a room spans multiple tiles, accumulate across tiles.
 
-If the PDF has extractable PDF annotations (stamps/widgets), parse them programmatically using
-PyMuPDF (`fitz`) — this is faster and more accurate than visual counting. Filter out legend
-annotations by their coordinates:
+If the PDF has extractable PDF annotations (stamps/widgets), parse them programmatically.
+Prefer `scripts/annot_count.py` (handles Preview-authored stamps whose image resource is not
+named `/Icon`). Then `scripts/build_takeoff_xlsx.py` and `scripts/recalc.py`. For a visual
+pass, `scripts/render_tiles.py` writes overlapping tiles. Filter out legend annotations:
 
 ```python
 import fitz

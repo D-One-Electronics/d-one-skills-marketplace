@@ -131,18 +131,18 @@ Save the `system_category` for every item into `project_data.json`.
 
 ---
 
-## Session path — IMPORTANT
+## Paths
 
-The bash sandbox session ID changes every conversation. Always detect the current session path at runtime:
+Use the installed skill directory and a writable output folder. Do not hard-code `/sessions`, `/mnt`, or `/root/.claude`.
 
 ```bash
-SESSION=$(ls /sessions/ | head -1)
-WORKSPACE="/sessions/${SESSION}/mnt/D-One workflow"
-OUTPUTS="/sessions/${SESSION}/mnt/outputs"
-SCRIPTS="${WORKSPACE}/d-one-technical-file/scripts"
+SKILL_DIR="<folder containing this SKILL.md>"
+SCRIPTS="${SKILL_DIR}/scripts"
+OUTPUTS="${DSM_OUT:-./outputs}"
+mkdir -p "${OUTPUTS}"
 ```
 
-Use `${OUTPUTS}`, `${WORKSPACE}`, and `${SCRIPTS}` in all subsequent commands.
+If WeasyPrint is not installed, the PDF scripts fall back to Chrome/Chromium headless (`--print-to-pdf`).
 
 ---
 
@@ -150,10 +150,9 @@ Use `${OUTPUTS}`, `${WORKSPACE}`, and `${SCRIPTS}` in all subsequent commands.
 
 Run:
 ```bash
-SESSION=$(ls /sessions/ | head -1)
-WORKSPACE="/sessions/${SESSION}/mnt/D-One workflow"
-OUTPUTS="/sessions/${SESSION}/mnt/outputs"
-SCRIPTS="${WORKSPACE}/d-one-technical-file/scripts"
+SKILL_DIR="<folder containing this SKILL.md>"
+SCRIPTS="${SKILL_DIR}/scripts"
+OUTPUTS="${DSM_OUT:-./outputs}"
 cd ${OUTPUTS}
 pip install weasyprint Pillow requests --break-system-packages -q
 python ${SCRIPTS}/generate_spec_pdf.py \
@@ -175,10 +174,9 @@ Example: `Price_Drive_Component_Schedule.pdf`
 
 Run:
 ```bash
-SESSION=$(ls /sessions/ | head -1)
-WORKSPACE="/sessions/${SESSION}/mnt/D-One workflow"
-OUTPUTS="/sessions/${SESSION}/mnt/outputs"
-SCRIPTS="${WORKSPACE}/d-one-technical-file/scripts"
+SKILL_DIR="<folder containing this SKILL.md>"
+SCRIPTS="${SKILL_DIR}/scripts"
+OUTPUTS="${DSM_OUT:-./outputs}"
 cd ${OUTPUTS}
 pip install openpyxl --break-system-packages -q
 python ${SCRIPTS}/generate_conduit_xlsx.py \
@@ -196,10 +194,9 @@ The script applies the conduit mapping rules (see `references/conduit_rules.md`)
 
 Run:
 ```bash
-SESSION=$(ls /sessions/ | head -1)
-WORKSPACE="/sessions/${SESSION}/mnt/D-One workflow"
-OUTPUTS="/sessions/${SESSION}/mnt/outputs"
-SCRIPTS="${WORKSPACE}/d-one-technical-file/scripts"
+SKILL_DIR="<folder containing this SKILL.md>"
+SCRIPTS="${SKILL_DIR}/scripts"
+OUTPUTS="${DSM_OUT:-./outputs}"
 cd ${OUTPUTS}
 python ${SCRIPTS}/generate_drawio.py \
   project_data.json \
@@ -239,9 +236,9 @@ See `references/drawio_style_guide.md` for full style specification. The `Price_
 
 Copy all three generated files to the workspace folder:
 ```bash
-SESSION=$(ls /sessions/ | head -1)
-WORKSPACE="/sessions/${SESSION}/mnt/D-One workflow"
-OUTPUTS="/sessions/${SESSION}/mnt/outputs"
+OUTPUTS="${DSM_OUT:-./outputs}"
+WORKSPACE="${DSM_WORKSPACE:-./workspace}"
+mkdir -p "${WORKSPACE}"
 cp ${OUTPUTS}/{ProjectName}_Component_Schedule.pdf   "${WORKSPACE}/"
 cp ${OUTPUTS}/{ProjectName}_Conduit_Schedule.xlsx     "${WORKSPACE}/"
 cp ${OUTPUTS}/{ProjectName}_Wiring_Diagram.drawio     "${WORKSPACE}/"

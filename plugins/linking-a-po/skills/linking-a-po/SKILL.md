@@ -65,8 +65,10 @@ the mechanism; verify with the steps below.
    assume that means the PO is already linked (see step 4).
 
 4. **Attach the PO to the quote's shared `stock.reference` record.** This is the step that
-   actually creates the link. Using Odoo's ORM (e.g. an authenticated JSON-RPC call to
-   `/web/dataset/call_kw` from a logged-in browser tab, or a backend script):
+   actually creates the link. Prefer `scripts/link_po.py check <PO> <quote>` (read-only) and
+   `scripts/link_po.py apply <PO> <quote>` only after Darren says yes and
+   `DSM_ODOO_WRITE_APPROVED=1`. Credentials: `ODOO_LOGIN`/`ODOO_USER` and
+   `ODOO_KEY`/`ODOO_API_KEY`/`ODOO_API_KEY_2`. Manual ORM path:
 
    - Read the Sales Order's `stock_reference_ids` to get the shared reference id:
      ```

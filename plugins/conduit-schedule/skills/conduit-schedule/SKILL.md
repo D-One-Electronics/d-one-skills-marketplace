@@ -70,9 +70,17 @@ pix.save("/tmp/floorplan_flat.png")
 doc.close()
 ```
 
-### Step B2: Use vision to extract rooms and icons
+### Step B2: Extract rooms and icons, then run `scripts/plan_to_conduit.py`
 
-Send the flattened image to Claude vision. Ask it to identify every room name and count
+Fill `plan_data.json` from the annotated plan (own vision on the flattened PNG, or from
+floorplan-icons placements). Then:
+
+```bash
+python3 scripts/plan_to_conduit.py plan_data.json conduit_data.json
+```
+
+`plan_to_conduit.py` applies the Icon → Device lookup in `references/device_specs.md`
+deterministically (always 25 mm conduit). If you still need a vision pass, identify every room name and count
 each icon type per room. The icons are D-One blue symbols — the model should recognise
 them by shape.
 

@@ -15,6 +15,21 @@ Private plugin marketplace for D-One's custom Claude skills. Push this repo to a
 - **lighting-takeoff** — lighting item counts from an electrical layout floorplan
 - **contractor-callout** — set up a contractor call-out in Odoo (SO, task, Helpdesk ticket) and check call-outs for anything missing
 - **wequote-budget** — Entry/Mid/Premium budgets for proposals
+- **d1-proposal-pipeline** — floorplan markup → takeoff → rulebook quote → proposal HTML
+- **estimator** — detailed itemised quote from an item list, live Odoo prices
+- **linking-a-po** — link a manual Odoo PO to its quote
+- **d-one-area-summary** — Odoo Stock Movement materials by Area and Room
+- **contractor-callout** — contractor call-out setup and daily missing-items check
+
+## Local setup
+
+```bash
+source ./env.sh   # uses ./venv if present, otherwise system python3
+```
+
+Odoo writes need `DSM_ODOO_WRITE_APPROVED=1`. Proposal publishes need `DSM_PUBLISH_APPROVED=1` and `NETLIFY_TOKEN` in the environment. No tokens belong in this repo. Target proposal host: `https://proposals.d-one.co.za/<token>`.
+
+Quoting rules (Darren, 26 Dec 2026): sell = cost / 0.6; labour at the hourly rates with no markup; design fee 5% of equipment sell ex VAT; VAT 15%.
 
 ## 1. Push to GitHub
 

@@ -1,6 +1,9 @@
 import os, json, hashlib, urllib.request, time
 
-TOKEN  = 'nfp_mfk8bRwxEcaE5zxJkeHPu1dcDisCVdvYa3bf'
+import os, sys
+TOKEN  = os.environ.get('NETLIFY_TOKEN', '')
+if os.environ.get('DSM_PUBLISH_APPROVED') != '1' or not TOKEN:
+    sys.exit('BLOCKED (box): publishing needs Darren\'s explicit approval (DSM_PUBLISH_APPROVED=1) and a fresh NETLIFY_TOKEN; the old token was leaked and must be revoked.')
 FOLDER = '/tmp/proposal-demo-v5/'
 SITE_NAME = 'd1-proposal-v5'
 

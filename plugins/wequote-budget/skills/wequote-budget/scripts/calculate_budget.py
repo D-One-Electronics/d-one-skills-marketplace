@@ -9,8 +9,9 @@ data/labour_standards.json:
     (role -> category via role_to_category_rules).
   • Lighting labour is per-circuit (1 circuit = 1 DALI driver / dimmable load).
   • System-integration host programming is a fixed amount per tier.
-  • Design = 10% of (non-accessory equipment + install labour).
-  • Project management = 12.5% of (install + programming + design).
+  • Design = 5% of equipment sell ex VAT.
+  • Project management = 10% of (install + programming). Labour is never marked up.
+  • Fallback equipment sell = cost / 0.6. VAT 15% is added once at the bottom.
 
 Outputs proposal_budgets.json (tier totals + client options) and, with
 --detail, budget_detail.json (every line + labour, for the quote spreadsheet).
@@ -151,8 +152,8 @@ def compute(module_key, module, tier, r, std, excl, spec=None, add5g=True):
     else:
         install, programming = apply_component_labour(lines, std, fix, prog)
 
-    design = std["design_pct_of_equipment_plus_install"] * (equip_nonacc + install)
-    pm = std["project_management_pct_of_total_labour"] * (install + programming + design)
+    design = std.get("design_pct_of_equipment_sell", std.get("design_pct_of_equipment_plus_install", 0.05)) * equip_nonacc
+    pm = std["project_management_pct_of_total_labour"] * (install + programming)
     total = hw + install + programming + design + pm
 
     # Labour quantities (hours). Per-line install/programming hours, plus the
@@ -192,8 +193,8 @@ def zone_option_cost(r, std):
     ch = std["category_hours"]
     inst = (ch["Audio Speakers"]["install"] + ch["Amplifiers & Audio Matrix"]["install"]) * fix
     prg = (ch["Audio Speakers"]["programming"] + ch["Amplifiers & Audio Matrix"]["programming"]) * prog
-    design = std["design_pct_of_equipment_plus_install"] * (equip + inst)
-    pm = std["project_management_pct_of_total_labour"] * (inst + prg + design)
+    design = std.get("design_pct_of_equipment_sell", std.get("design_pct_of_equipment_plus_install", 0.05)) * equip
+    pm = std["project_management_pct_of_total_labour"] * (inst + prg)
     return round(equip + pt + inst + prg + design + pm, 2)
 
 

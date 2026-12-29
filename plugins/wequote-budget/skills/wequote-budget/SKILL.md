@@ -1,4 +1,10 @@
-Build accurate Entry/Mid/Premium budgets AND a full line-item quote for D-One proposals — from floorplan quantities, a WeQuote URL, or manual project counts. Use whenever the user says "price out this project", "build budgets from the floorplan", "generate budgets for the proposal", "what would this cost", "analyze the WeQuote", or shares a WeQuote link. Also trigger immediately after a floorplan-icons or floorplan-takeoff run when the user asks about cost, budget, or pricing. Outputs proposal_budgets.json (for the d-one-proposal skill) and a per-project line-item spreadsheet (components, qty, retail price, markup, and labour in hours + rands). Prices resolve LIVE from Odoo (via the estimator's odoo_client), falling back to the local pricelist/inventory snapshots when Odoo is unreachable — and labour is calculated from published standards per component (install + programming hours by device, design 10%, PM 12.5%).
+---
+name: wequote-budget
+description: >
+  Build accurate Entry/Mid/Premium budgets AND a full line-item quote for D-One proposals — from floorplan quantities, a WeQuote URL, or manual project counts. Use whenever the user says "price out this project", "build budgets from the floorplan", "generate budgets for the proposal", "what would this cost", "analyze the WeQuote", or shares a WeQuote link. Also trigger immediately after a floorplan-icons or floorplan-takeoff run when the user asks about cost, budget, or pricing. Outputs proposal_budgets.json (for the d-one-proposal skill) and a per-project line-item spreadsheet (components, qty, retail price, markup, and labour in hours + rands). Prices resolve LIVE from Odoo (via the estimator's odoo_client), falling back to the local pricelist/inventory snapshots when Odoo is unreachable. Fallback sell = cost / 0.6. Labour is sold at the hourly rates with no markup. Design = 5% of equipment sell ex VAT. VAT 15%.
+---
+
+# D-One Budget & Quote Builder
 
 D-One Budget & Quote Builder (v3 — pricelist-driven, standards labour)
 
@@ -45,7 +51,7 @@ Installation and programming are whole hours per component, by labour category (
 Lighting is costed per circuit (1 circuit = 1 DALI driver / dimmable / switched load): 1 h install + 1 h programming per circuit; keypads 1 h install + 4 h programming; switch interfaces 1 h install.
 DALI modules = ceil(dali_circuits / 128) — the Lutron LQSE-2DALUNV-D drives 128 drivers (2 loops × 64).
 System-integration host programming is a fixed figure per tier: R37,500 / R90,000 / R112,500.
-Design = 10% of (non-accessory equipment + install labour). Project management = 12.5% of (install + programming + design).
+Design = 5% of equipment sell ex VAT. Labour is sold at the hourly rates with no markup (never divided by 0.6). Fallback sell = cost / 0.6. VAT 15% is added once at the bottom. Project management suggestion = 10% of install + programming. Confirmed by Darren 26 Dec 2026.
 Accessories (network/speaker points, cabling, cabcon, engraving, cable reels) carry no separate labour and no design/PM.
 Network points
 

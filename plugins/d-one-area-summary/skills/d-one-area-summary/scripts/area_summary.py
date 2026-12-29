@@ -31,7 +31,7 @@ from zoneinfo import ZoneInfo
 URL = os.environ.get("ODOO_URL", "https://d-one.odoo.com")
 DB = os.environ.get("ODOO_DB", "d-one")
 USER = os.environ.get("ODOO_USER") or os.environ.get("ODOO_LOGIN")
-KEY = os.environ.get("ODOO_API_KEY") or os.environ.get("ODOO_KEY")
+KEY = os.environ.get("ODOO_API_KEY") or os.environ.get("ODOO_KEY") or os.environ.get("ODOO_API_KEY_2")
 TZ = ZoneInfo("Africa/Johannesburg")
 HERE = Path(__file__).resolve().parent.parent
 MAT = "x_project_task_material"
@@ -305,7 +305,7 @@ def main():
     b.add_argument("--all", action="store_true", help="every project with an open Stock Movement task")
     b.add_argument("--include-done", action="store_true", help="include projects whose Stock Movement task is done")
     b.add_argument("--all-tasks", action="store_true", help="also include goods lines that sit only on other tasks")
-    b.add_argument("--out", default="/mnt/user-data/outputs")
+    b.add_argument("--out", default=os.environ.get("DSM_OUT", os.path.join(os.getcwd(), "outputs")))
     a = ap.parse_args()
 
     if a.cmd == "projects":

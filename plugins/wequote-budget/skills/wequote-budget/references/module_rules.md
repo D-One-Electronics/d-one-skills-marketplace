@@ -32,5 +32,6 @@ These are implemented in `scripts/calculate_budget.py` (`derive()`), driven off 
 
 ## Global
 - Network point per field device @ R1,650 (rack gear excluded)
-- Design + PM: 1h each per hardware unit @ R1,250 (accessory SKUs excluded — see `_design_pm_accessory_exclusions`)
-- Labour rates from the estimator rate card (R950 fix, R1,250 programming)
+- Design: 5% of equipment sell ex VAT (accessory SKUs excluded)
+- Labour rates from the estimator rate card, sold with no markup (never divided by 0.6)
+- Fallback equipment sell = cost / 0.6; VAT 15%

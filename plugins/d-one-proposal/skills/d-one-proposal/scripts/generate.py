@@ -1499,6 +1499,7 @@ def generate_html(client_name, project_name, budgets, logo_b64=None, cover_image
   </footer>
 
   <script>
+    const INBOX_POST = __INBOX_POST__;
     const SYSTEM_BUDGETS = {system_js};
     const CAT_SYSTEMS    = {cat_js};
     const CAT_NAMES      = {json.dumps({cat_id: cat_name for cat_id, cat_name, _ in CATEGORIES})};
@@ -1771,6 +1772,7 @@ def generate_html(client_name, project_name, budgets, logo_b64=None, cover_image
         form.name.value    = name;
         form.email.value   = email;
         form.summary.value = text;
+        if (!INBOX_POST) {{ statusEl.textContent = 'DRAFT: selections downloaded only (inbox post disabled for review).'; btn.disabled = false; return; }}
         form.submit();  // posts cross-site into the hidden iframe (no CORS)
         statusEl.textContent = 'Saved — a copy downloaded to your device and sent to D-One. We\\'ll be in touch.';
       }} catch (e) {{
@@ -1779,6 +1781,7 @@ def generate_html(client_name, project_name, budgets, logo_b64=None, cover_image
       btn.disabled = false;
     }}
 
+    // (box) INBOX_POST is defined near the top of the script
     // Highlight active nav link on scroll
     const allSections = document.querySelectorAll('.cat-section[id], #summary');
     const navLinks    = document.querySelectorAll('.nav-links a');
@@ -1816,7 +1819,13 @@ def main():
     parser.add_argument('--plans', default=None,
                         help='Comma-separated list of floor plan image paths to embed as project plans')
     parser.add_argument('--cover', default=None, help='Path to cover image')
+    parser.add_argument('--inbox-post', action='store_true', help='(box) enable the Save-my-selections POST that emails systems@/operations@. Only for an approved, published proposal.')
+    parser.add_argument('--offline-images', action='store_true', help='(box) embed bundled images instead of hot-linking the Netlify image host')
     args = parser.parse_args()
+    if args.offline_images:
+        os.environ['DONE_PROPOSAL_IMAGE_BASE_URL'] = ''
+        global _image_base_url_cache
+        _image_base_url_cache = ''
 
     # ── Load from proposal_budgets.json if provided (output of budget-analyzer) ──
     budgets_file_data = None
@@ -1906,6 +1915,7 @@ def main():
                          per_unit=per_unit, takeoff=takeoff)
 
     os.makedirs(args.output, exist_ok=True)
+    html = html.replace('__INBOX_POST__', 'true' if args.inbox_post else 'false')
     out_path = os.path.join(args.output, 'index.html')
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(html)

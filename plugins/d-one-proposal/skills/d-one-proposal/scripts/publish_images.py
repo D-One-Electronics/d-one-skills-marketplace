@@ -20,7 +20,7 @@ RUN IT (on a machine that can see the Drive folder AND reach Netlify — i.e. th
     python3 scripts/publish_images.py
     python3 scripts/publish_images.py --dry-run      # build the tree, don't deploy
 
-Requires config/netlify.json (token) and config/image_host.json (base_url, source_folder, slug_map).
+Requires NETLIFY_TOKEN in the environment, DSM_PUBLISH_APPROVED=1, and config/image_host.json (base_url, source_folder, slug_map).
 macOS 'sips' is used to convert to JPG; falls back to Pillow if available.
 """
 import os, sys, json, io, zipfile, subprocess, tempfile, urllib.request, urllib.error, time
@@ -131,7 +131,9 @@ def main():
     print(f"\n{len(made)} images staged in {out_dir}")
     if dry:
         print("--dry-run: not deploying"); return
-    token = load(NETLIFY_CFG)['token']
+    token = os.environ.get('NETLIFY_TOKEN', '')
+    if os.environ.get('DSM_PUBLISH_APPROVED') != '1' or not token:
+        raise SystemExit('BLOCKED (box): publishing needs Darren\'s explicit approval (DSM_PUBLISH_APPROVED=1) and a fresh NETLIFY_TOKEN; the old token was leaked and must be revoked.')
     url = deploy(out_dir, token, site_name)
     print("\nLIVE:", url)
     print("Sample:", f"{url}/cctv/entry.jpg")
